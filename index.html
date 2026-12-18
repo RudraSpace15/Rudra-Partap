@@ -31,6 +31,7 @@
     />
 
     <link rel="stylesheet" href="./style.css" />
+    <link rel="preload" as="image" href="./assets/profile-hero.png" fetchpriority="high" />
 
     <!-- Determine intro state before first paint so navigation never flashes -->
     <script>
@@ -145,6 +146,7 @@
               height="1635"
               class="portal-photo"
               loading="eager"
+              fetchpriority="high"
               decoding="async"
               referrerpolicy="no-referrer"
             />
@@ -328,6 +330,7 @@
                     height="726"
                     class="hero-portrait-img"
                     loading="eager"
+                    fetchpriority="high"
                     decoding="async"
                     referrerpolicy="no-referrer"
                     data-fallback
@@ -400,7 +403,7 @@
               <span class="directory-index">03</span>
               <h3 class="directory-title">Projects</h3>
               <p class="directory-copy">
-                Selected applications including AI Doubt Solver, MessMate crowd monitoring, and
+                Selected applications including FitCoach fitness coaching app, MessMate crowd monitoring, and
                 StayEase hotel booking website.
               </p>
               <span class="directory-arrow">Inspect projects &rarr;</span>

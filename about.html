@@ -103,6 +103,7 @@
                   height="1635"
                   class="about-portrait-img"
                   loading="eager"
+                  fetchpriority="high"
                   decoding="async"
                   referrerpolicy="no-referrer"
                   data-fallback
@@ -110,16 +111,19 @@
                 <span class="media-fallback" aria-hidden="true">Rudra Partap</span>
               </div>
               <div class="media-frame about-workspace-frame">
-                <img
-                  src="./assets/coding.png"
-                  alt="Minimalist dark developer desk with laptop displaying glowing crimson data visualization curves"
-                  width="1280"
-                  height="720"
-                  loading="lazy"
-                  decoding="async"
-                  referrerpolicy="no-referrer"
-                  data-fallback
-                />
+                <picture>
+                  <source srcset="./assets/coding.webp" type="image/webp" />
+                  <img
+                    src="./assets/coding.png"
+                    alt="Minimalist dark developer desk with laptop displaying glowing crimson data visualization curves"
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    data-fallback
+                  />
+                </picture>
                 <span class="media-fallback" aria-hidden="true">Workspace Visual</span>
               </div>
             </div>
@@ -233,7 +237,7 @@
               <h3 class="timeline-title">Hands-On Projects &amp; Certifications</h3>
               <p class="timeline-org">Independent Study</p>
               <p class="timeline-desc">
-                Developed project concepts including AI Doubt Solver, MessMate, and StayEase while
+                Built web and data projects including FitCoach, MessMate, and StayEase while
                 strengthening fundamentals through verified credentials from Acmegrade, Infosys Springboard, and be10X.
               </p>
             </li>

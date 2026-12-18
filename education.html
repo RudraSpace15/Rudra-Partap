@@ -95,16 +95,20 @@
         <div class="container">
           <article class="glass-card feature-split-card" data-reveal>
             <div class="media-frame feature-split-media">
-              <img
-                src="./assets/campus.png"
-                alt="Modern university academic building illuminated at night in dramatic obsidian black and crimson tones"
-                width="1200"
-                height="900"
-                loading="eager"
-                decoding="async"
-                referrerpolicy="no-referrer"
-                data-fallback
-              />
+              <picture>
+                <source srcset="./assets/campus.webp" type="image/webp" />
+                <img
+                  src="./assets/campus.png"
+                  alt="Modern university academic building illuminated at night in dramatic obsidian black and crimson tones"
+                  width="1200"
+                  height="900"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  data-fallback
+                />
+              </picture>
               <span class="media-fallback" aria-hidden="true">University Campus</span>
             </div>
 

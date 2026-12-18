@@ -15,6 +15,7 @@
 
 export const INTRO_STORAGE_KEY = 'rp_intro_seen_v1';
 export const INTRO_SKIP_ONCE_KEY = 'rp_intro_skip_once_v1';
+export const SFX_STORAGE_KEY = 'rp_sound_sfx_v1';
 
 export const INTRO_ROLE_TEXT =
   'Data Science Enthusiast | Python Developer | AI/ML Explorer';
@@ -33,26 +34,26 @@ export const OWNER_GITHUB = 'https://github.com/RudraSpace15';
 export const OWNER_LINKEDIN = 'https://www.linkedin.com/in/rudra-partap';
 
 export const PROJECTS = {
-  'ai-doubt-solver': {
-    id: 'ai-doubt-solver',
-    meta: '01 · AI & Education',
-    title: 'AI Doubt Solver',
-    image: './assets/project1.png',
+  fitcoach: {
+    id: 'fitcoach',
+    meta: '01 · Web Application',
+    title: 'FitCoach – Fitness Coaching App',
+    image: './assets/fitcoach.png',
     imageAlt:
-      'AI Doubt Solver obsidian black and crimson interface showing a student question and step-by-step breakdown',
+      'Minimalist obsidian black futuristic fitness coaching studio with glowing crimson heartbeat waveform and geometric dumbbell representing FitCoach',
     summary:
-      'An AI-powered educational doubt-solving application designed to break down student questions in programming, mathematics, and data science into clear, step-by-step explanations.',
+      'A React-based fitness coaching web application built to help users explore workouts, organize training routines, and stay consistent with their fitness goals through a clean, responsive interface.',
     points: [
-      'Structured prompt workflow that guides learners from problem statement to reasoned solution instead of a single abrupt answer.',
-      'Focused on clarity across core undergraduate subjects including Python programming, mathematics, and introductory data science.',
-      'Built with a clean, distraction-free web interface tailored for fast reading during coursework and self-study.',
+      'Component-based workout interface built with React for smooth navigation across desktop and mobile devices.',
+      'Distraction-free dark layout focused on browsing exercises and structuring daily fitness sessions clearly.',
+      'Modular frontend architecture designed for straightforward expansion with new training plans and features.',
     ],
-    stack: 'Python · AI/ML · HTML · CSS · JavaScript',
-    note: 'Repository and live deployment links can be attached as soon as the public release is published.',
-    githubUrl: null,
-    githubHint: 'https://github.com/RudraSpace15/ai-doubt-solver',
+    stack: 'React · JavaScript · HTML · CSS · Responsive UI',
+    note: 'Source code is publicly available on GitHub; a hosted live preview URL can be linked once deployed.',
+    githubUrl: 'https://github.com/RudraSpace15/FitCoach-React',
+    githubHint: 'https://github.com/RudraSpace15/FitCoach-React',
     demoUrl: null,
-    demoHint: 'https://ai-doubt-solver.example',
+    demoHint: 'https://fitcoach-demo.example',
   },
   messmate: {
     id: 'messmate',
@@ -330,6 +331,73 @@ export function formatCopyableMessage(values, recipient = OWNER_EMAIL) {
     '',
     values.message,
   ].join('\n');
+}
+
+const SOUND_PROFILES = {
+  primary: { freq: 520, endFreq: 780, duration: 0.11, type: 'triangle', gain: 0.12, secondFreq: 1040 },
+  nav: { freq: 420, endFreq: 610, duration: 0.085, type: 'sine', gain: 0.085, secondFreq: 0 },
+  filter: { freq: 680, endFreq: 860, duration: 0.06, type: 'sine', gain: 0.08, secondFreq: 0 },
+  toggle: { freq: 340, endFreq: 510, duration: 0.07, type: 'square', gain: 0.045, secondFreq: 0 },
+  close: { freq: 480, endFreq: 240, duration: 0.09, type: 'sine', gain: 0.075, secondFreq: 0 },
+  input: { freq: 300, endFreq: 360, duration: 0.04, type: 'sine', gain: 0.05, secondFreq: 0 },
+  hover: { freq: 760, endFreq: 820, duration: 0.028, type: 'sine', gain: 0.022, secondFreq: 0 },
+  tap: { freq: 260, endFreq: 380, duration: 0.052, type: 'triangle', gain: 0.055, secondFreq: 0 },
+};
+
+/**
+ * Returns the synthesized Web Audio parameters for a given interaction kind.
+ */
+export function getSoundProfile(kind) {
+  return SOUND_PROFILES[kind] || SOUND_PROFILES.tap;
+}
+
+/**
+ * Maps an element descriptor to a subtle tactile sound category.
+ */
+export function classifySoundTarget({
+  tagName = '',
+  className = '',
+  type = '',
+  hasDataOpen = false,
+  hasDataFilter = false,
+  hasDataClose = false,
+  hasDataToggle = false,
+  isInput = false,
+  isHref = false,
+} = {}) {
+  const tag = String(tagName).toLowerCase();
+  const cls = String(className);
+  const inputType = String(type).toLowerCase();
+
+  if (hasDataClose || cls.includes('dialog-close')) return 'close';
+  if (hasDataToggle || cls.includes('sfx-toggle') || cls.includes('menu-toggle') || cls.includes('intro-ctrl-btn') || cls.includes('back-to-top')) {
+    return 'toggle';
+  }
+  if (hasDataFilter || cls.includes('filter-btn')) return 'filter';
+  if (
+    hasDataOpen ||
+    cls.includes('btn-primary') ||
+    cls.includes('intro-enter-btn') ||
+    cls.includes('btn-header-cta') ||
+    inputType === 'submit'
+  ) {
+    return 'primary';
+  }
+  if (isInput || tag === 'input' || tag === 'textarea' || tag === 'select') return 'input';
+  if (
+    isHref ||
+    tag === 'a' ||
+    cls.includes('nav-link') ||
+    cls.includes('directory-card') ||
+    cls.includes('footer-link') ||
+    cls.includes('btn-secondary') ||
+    cls.includes('btn-ghost') ||
+    cls.includes('icon-link')
+  ) {
+    return 'nav';
+  }
+  if (tag === 'button') return 'primary';
+  return 'tap';
 }
 
 /**
@@ -661,6 +729,255 @@ function createIntroAudio() {
 }
 
 /* --------------------------------------------------------------------------
+   4B. GLOBAL INTERACTIVE TOUCH SOUND ENGINE (Every tap, click & hover)
+   -------------------------------------------------------------------------- */
+
+function initGlobalTouchSound(showToast) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return { isEnabled: () => false, setEnabled: () => false };
+
+  let enabled = true;
+  try {
+    enabled = window.localStorage.getItem(SFX_STORAGE_KEY) !== '0';
+  } catch {
+    enabled = true;
+  }
+
+  let ctx = null;
+  let lastPlayAt = 0;
+  let lastHoverAt = 0;
+  let lastHoverTarget = null;
+  let lastTouchKeyAt = 0;
+
+  // Mount a compact floating sound toggle opposite the back-to-top button
+  let toggleBtn = document.getElementById('sfx-toggle');
+  if (!toggleBtn) {
+    toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.id = 'sfx-toggle';
+    toggleBtn.className = 'sfx-toggle';
+    toggleBtn.setAttribute('aria-label', 'Toggle touch sound effects');
+    toggleBtn.setAttribute('data-sfx-toggle', '');
+    toggleBtn.innerHTML =
+      '<svg class="icon-sfx-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />' +
+      '<path d="M15.54 8.46a5 5 0 0 1 0 7.07" />' +
+      '<path d="M19.07 4.93a10 10 0 0 1 0 14.14" />' +
+      '</svg>' +
+      '<svg class="icon-sfx-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />' +
+      '<line x1="23" y1="9" x2="17" y2="15" />' +
+      '<line x1="17" y1="9" x2="23" y2="15" />' +
+      '</svg>';
+    document.body.appendChild(toggleBtn);
+  }
+
+  function syncToggleUi() {
+    if (!toggleBtn) return;
+    toggleBtn.setAttribute('aria-pressed', String(enabled));
+    toggleBtn.setAttribute(
+      'title',
+      enabled ? 'Touch sounds on (click to mute)' : 'Touch sounds off (click to enable)'
+    );
+  }
+
+  function ensureContext() {
+    if (ctx) {
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+    try {
+      ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playTone(kind, force = false) {
+    if (!enabled && !force) return;
+    const nowMs = performance.now();
+    const minGap = kind === 'hover' ? 75 : 42;
+    if (!force && nowMs - lastPlayAt < minGap) return;
+    lastPlayAt = nowMs;
+
+    const audioCtx = ensureContext();
+    if (!audioCtx) return;
+
+    try {
+      const profile = getSoundProfile(kind);
+      const t0 = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = profile.type;
+      osc.frequency.setValueAtTime(profile.freq, t0);
+      if (profile.endFreq && profile.endFreq !== profile.freq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, profile.endFreq), t0 + profile.duration);
+      }
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(kind === 'hover' ? 2200 : 3200, t0);
+
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(profile.gain, t0 + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + profile.duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + profile.duration + 0.02);
+
+      if (profile.secondFreq > 0) {
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(profile.secondFreq, t0 + 0.022);
+        gain2.gain.setValueAtTime(0.0001, t0 + 0.022);
+        gain2.gain.linearRampToValueAtTime(profile.gain * 0.48, t0 + 0.032);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, t0 + profile.duration + 0.045);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start(t0 + 0.022);
+        osc2.stop(t0 + profile.duration + 0.06);
+      }
+    } catch {
+      // Ignore transient Web Audio scheduling errors
+    }
+  }
+
+  function spawnTouchSpark(x, y) {
+    if (prefersReducedMotion() || !Number.isFinite(x) || !Number.isFinite(y)) return;
+    const spark = document.createElement('span');
+    spark.className = 'touch-spark';
+    spark.setAttribute('aria-hidden', 'true');
+    spark.style.left = `${Math.round(x)}px`;
+    spark.style.top = `${Math.round(y)}px`;
+    document.body.appendChild(spark);
+    const cleanup = () => spark.remove();
+    spark.addEventListener('animationend', cleanup, { once: true });
+    window.setTimeout(cleanup, 420);
+  }
+
+  function classifyElement(rawTarget) {
+    const el = rawTarget instanceof Element ? rawTarget : null;
+    if (!el) return 'tap';
+    const interactive =
+      el.closest('a, button, input, textarea, select, [role="button"], .directory-card, .filter-btn') ||
+      el;
+    return classifySoundTarget({
+      tagName: interactive.tagName,
+      className: typeof interactive.className === 'string' ? interactive.className : '',
+      type: interactive.getAttribute('type') || '',
+      hasDataOpen:
+        interactive.hasAttribute('data-open-project') || interactive.hasAttribute('data-open-cert'),
+      hasDataFilter:
+        interactive.hasAttribute('data-filter') || interactive.hasAttribute('data-cert-filter'),
+      hasDataClose: interactive.hasAttribute('data-close-dialog'),
+      hasDataToggle:
+        interactive.hasAttribute('data-sfx-toggle') || interactive.hasAttribute('data-replay-intro'),
+      isInput: interactive.matches('input, textarea, select'),
+      isHref: interactive.hasAttribute('href'),
+    });
+  }
+
+  function setEnabled(next) {
+    enabled = Boolean(next);
+    try {
+      window.localStorage.setItem(SFX_STORAGE_KEY, enabled ? '1' : '0');
+    } catch {
+      // Ignore storage restrictions
+    }
+    syncToggleUi();
+    if (enabled) {
+      playTone('toggle', true);
+      if (showToast) showToast('Touch sounds enabled.');
+    } else if (showToast) {
+      showToast('Touch sounds muted.');
+    }
+    return enabled;
+  }
+
+  syncToggleUi();
+
+  toggleBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setEnabled(!enabled);
+  });
+
+  // Play responsive sound on every touch/click across the entire page
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target && target.closest('#sfx-toggle')) return;
+      const kind = classifyElement(target);
+      playTone(kind);
+      spawnTouchSpark(event.clientX, event.clientY);
+    },
+    { capture: true, passive: true }
+  );
+
+  // Play subtle hover ticks on desktop fine-pointer devices only
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener(
+      'pointerenter',
+      (event) => {
+        if (!enabled) return;
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+        const interactive = target.closest(
+          'a, button, .directory-card, .filter-btn, .skill-card, .project-card, .cert-card'
+        );
+        if (!interactive || interactive === lastHoverTarget) return;
+        const nowMs = performance.now();
+        if (nowMs - lastHoverAt < 90) return;
+        lastHoverTarget = interactive;
+        lastHoverAt = nowMs;
+        playTone('hover');
+      },
+      { capture: true, passive: true }
+    );
+  }
+
+  // Play soft tactile feedback for keyboard interactions as well
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!enabled || event.metaKey || event.ctrlKey || event.altKey) return;
+      const nowMs = performance.now();
+      if (nowMs - lastTouchKeyAt < 45) return;
+      lastTouchKeyAt = nowMs;
+      if (event.key === 'Enter' || event.key === ' ') {
+        playTone(classifyElement(event.target));
+      } else if (event.key === 'Escape') {
+        playTone('close');
+      } else if (
+        event.target instanceof Element &&
+        event.target.matches('input, textarea') &&
+        event.key.length === 1
+      ) {
+        playTone('input');
+      }
+    },
+    { capture: true, passive: true }
+  );
+
+  return {
+    isEnabled: () => enabled,
+    setEnabled,
+    playTone,
+  };
+}
+
+/* --------------------------------------------------------------------------
    5. INTRO 3D WARP-TUNNEL CANVAS (Lightweight, DPR-capped, auto-pausing)
    -------------------------------------------------------------------------- */
 
@@ -673,14 +990,15 @@ function createIntroCanvas(canvas) {
     return { start() {}, boost() {}, stop() {} };
   }
 
-  const PARTICLE_COUNT = 88;
+  const isCompact = () => window.innerWidth < 768;
+  const PARTICLE_COUNT = isCompact() ? 52 : 84;
   const particles = [];
   let width = 0;
   let height = 0;
   let rafId = null;
   let running = false;
-  let speed = 0.0058;
-  let targetSpeed = 0.0058;
+  let speed = 0.0082;
+  let targetSpeed = 0.0082;
   let angle = 0;
   let lastTime = 0;
 
@@ -700,7 +1018,7 @@ function createIntroCanvas(canvas) {
   }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = window.innerWidth < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -710,7 +1028,8 @@ function createIntroCanvas(canvas) {
 
   function draw(now) {
     if (!running) return;
-    if (lastTime && now - lastTime < 34) {
+    const minFrameMs = width < 768 ? 44 : 30;
+    if (lastTime && now - lastTime < minFrameMs) {
       rafId = window.requestAnimationFrame(draw);
       return;
     }
@@ -1158,10 +1477,10 @@ function initCinematicIntro(onComplete) {
       return;
     }
 
-    const duration = instant ? 0.26 : 0.62;
+    const duration = instant ? 0.18 : 0.42;
     if (gsap) {
       gsap.to(overlay, {
-        scale: instant ? 1.03 : 1.12,
+        scale: instant ? 1.02 : 1.09,
         opacity: 0,
         duration,
         ease: 'power3.inOut',
@@ -1170,8 +1489,8 @@ function initCinematicIntro(onComplete) {
     } else {
       overlay.style.transition = `opacity ${Math.round(duration * 1000)}ms ease, transform ${Math.round(duration * 1000)}ms ease`;
       overlay.style.opacity = '0';
-      overlay.style.transform = instant ? 'scale(1.03)' : 'scale(1.12)';
-      window.setTimeout(finishDismiss, Math.round(duration * 1000) + 20);
+      overlay.style.transform = instant ? 'scale(1.02)' : 'scale(1.09)';
+      window.setTimeout(finishDismiss, Math.round(duration * 1000) + 16);
     }
   }
 
@@ -1203,23 +1522,23 @@ function initCinematicIntro(onComplete) {
     return;
   }
 
-  // Execute the 4-scene ~6.0s sequence with GSAP (or resilient CSS fallback)
+  // Execute the snappy 4-scene ~3.1s sequence with GSAP (or resilient CSS fallback)
   if (gsap) {
     timeline = gsap.timeline({
       onComplete: () => {
         if (!dismissed) {
           document.documentElement.dataset.introState = 'ready';
-          audio.playChime(659.25, 0.5);
+          audio.playChime(659.25, 0.42);
         }
       },
     });
 
-    // Scene 1: Dark digital environment & circular portal zoom-in (0.0s - 1.6s)
+    // Scene 1: Dark digital environment & circular portal zoom-in (0.0s - 0.85s)
     if (stage) {
       timeline.fromTo(
         stage,
-        { scale: 0.91 },
-        { scale: 1, duration: 2.3, ease: 'power2.out', clearProps: 'transform' },
+        { scale: 0.93 },
+        { scale: 1, duration: 1.15, ease: 'power2.out', clearProps: 'transform' },
         0
       );
     }
@@ -1227,44 +1546,43 @@ function initCinematicIntro(onComplete) {
       timeline.fromTo(
         progressFill,
         { scaleX: 0 },
-        { scaleX: 1, duration: 5.75, ease: 'none' },
+        { scaleX: 1, duration: 3.05, ease: 'none' },
         0
       );
     }
     if (portalGlow) {
       timeline.fromTo(
         portalGlow,
-        { opacity: 0, scale: 0.28 },
-        { opacity: 1, scale: 1, duration: 1.45, ease: 'power3.out' },
-        0.18
+        { opacity: 0, scale: 0.36 },
+        { opacity: 1, scale: 1, duration: 0.85, ease: 'power3.out' },
+        0.06
       );
     }
     if (rings.length > 0) {
       timeline.fromTo(
         rings,
-        { opacity: 0, scale: 0.22 },
+        { opacity: 0, scale: 0.28 },
         {
           opacity: 1,
           scale: 1,
-          duration: 1.25,
-          stagger: 0.14,
+          duration: 0.78,
+          stagger: 0.08,
           ease: 'power3.out',
-          // Restore CSS @keyframes rotation on outer/mid rings after bloom
           clearProps: 'transform',
         },
-        0.28
+        0.1
       );
     }
 
-    // Scene 2: Photo emergence with 3D scale-up & circular iris reveal (1.25s - 2.9s)
+    // Scene 2: Photo emergence with 3D scale-up & circular iris reveal (0.48s - 1.45s)
     if (photoWrap) {
-      timeline.call(() => audio.playChime(440, 0.48), [], 1.25);
+      timeline.call(() => audio.playChime(440, 0.4), [], 0.48);
       timeline.fromTo(
         photoWrap,
         {
           opacity: 0,
-          scale: 0.7,
-          rotationX: 14,
+          scale: 0.76,
+          rotationX: 12,
           clipPath: 'circle(0% at 50% 50%)',
         },
         {
@@ -1272,85 +1590,85 @@ function initCinematicIntro(onComplete) {
           scale: 1,
           rotationX: 0,
           clipPath: 'circle(54% at 50% 50%)',
-          duration: 1.55,
+          duration: 0.96,
           ease: 'power3.out',
           clearProps: 'transform,clipPath',
           onComplete: () => {
             parallaxReady = true;
           },
         },
-        1.25
+        0.48
       );
     }
 
-    // Scene 3: Cyber-decode typography & typed subtitle reveal (2.75s - 5.2s)
+    // Scene 3: Cyber-decode typography & fast typed subtitle reveal (1.25s - 2.65s)
     if (kicker) {
-      timeline.call(() => decodeElement(kicker, 'HELLO, INTERNET!', 420), [], 2.75);
+      timeline.call(() => decodeElement(kicker, 'HELLO, INTERNET!', 320), [], 1.25);
       timeline.fromTo(
         kicker,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.56, ease: 'power3.out', clearProps: 'transform' },
-        2.75
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', clearProps: 'transform' },
+        1.25
       );
     }
     if (welcome) {
-      timeline.call(() => decodeElement(welcome, 'WELCOME TO MY DIGITAL WORLD', 480), [], 3.22);
+      timeline.call(() => decodeElement(welcome, 'WELCOME TO MY DIGITAL WORLD', 360), [], 1.48);
       timeline.fromTo(
         welcome,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.56, ease: 'power3.out', clearProps: 'transform' },
-        3.22
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', clearProps: 'transform' },
+        1.48
       );
     }
     if (nameEl) {
       timeline.call(() => {
-        audio.playChime(523.25, 0.42);
-        decodeElement(nameEl, 'RUDRA PARTAP', 640);
-      }, [], 3.68);
+        audio.playChime(523.25, 0.36);
+        decodeElement(nameEl, 'RUDRA PARTAP', 460);
+      }, [], 1.72);
       timeline.fromTo(
         nameEl,
-        { opacity: 0, y: 22, scale: 0.94, letterSpacing: '0.16em' },
+        { opacity: 0, y: 16, scale: 0.95, letterSpacing: '0.13em' },
         {
           opacity: 1,
           y: 0,
           scale: 1,
           letterSpacing: '0.055em',
-          duration: 0.84,
+          duration: 0.56,
           ease: 'power3.out',
           clearProps: 'transform,letterSpacing',
         },
-        3.68
+        1.72
       );
     }
     if (roleLine) {
       timeline.fromTo(
         roleLine,
         { opacity: 0 },
-        { opacity: 1, duration: 0.35, ease: 'power2.out' },
-        4.2
+        { opacity: 1, duration: 0.25, ease: 'power2.out' },
+        2.05
       );
-      timeline.call(startRoleTyping, [], 4.25);
+      timeline.call(startRoleTyping, [], 2.08);
     }
 
-    // Scene 4: Enter CTA reveal (5.0s - 5.8s)
+    // Scene 4: Enter CTA reveal (2.42s - 3.05s)
     if (actionWrap) {
       timeline.fromTo(
         actionWrap,
-        { opacity: 0, y: 18, scale: 0.96 },
+        { opacity: 0, y: 14, scale: 0.97 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.72,
+          duration: 0.52,
           ease: 'power3.out',
           clearProps: 'transform',
         },
-        5.0
+        2.42
       );
     }
   } else {
     // Graceful fallback if GSAP CDN is unavailable
-    const revealEl = (el, delayMs, durationMs = 700, extra = '') => {
+    const revealEl = (el, delayMs, durationMs = 460, extra = '') => {
       if (!el) return;
       el.style.transition = `opacity ${durationMs}ms ease, transform ${durationMs}ms ease`;
       if (extra) el.style.transform = extra;
@@ -1361,31 +1679,31 @@ function initCinematicIntro(onComplete) {
     };
 
     if (progressFill) {
-      progressFill.style.transition = 'transform 5750ms linear';
+      progressFill.style.transition = 'transform 3050ms linear';
       schedule(() => {
         progressFill.style.transform = 'scaleX(1)';
-      }, 40);
+      }, 30);
     }
-    revealEl(portalGlow, 180, 1200, 'scale(0.35)');
+    revealEl(portalGlow, 60, 750, 'scale(0.4)');
     rings.forEach((ring, i) => {
-      ring.style.transition = 'opacity 1000ms ease';
+      ring.style.transition = 'opacity 650ms ease';
       schedule(() => {
         ring.style.opacity = '1';
-      }, 280 + i * 140);
+      }, 100 + i * 80);
     });
-    revealEl(photoWrap, 1250, 1300, 'scale(0.75)');
+    revealEl(photoWrap, 480, 820, 'scale(0.78)');
     schedule(() => {
       parallaxReady = true;
-    }, 2600);
-    revealEl(kicker, 2750, 600, 'translateY(14px)');
-    revealEl(welcome, 3250, 600, 'translateY(14px)');
-    revealEl(nameEl, 3700, 750, 'translateY(18px)');
-    revealEl(roleLine, 4200, 350);
-    schedule(startRoleTyping, 4250);
-    revealEl(actionWrap, 5000, 700, 'translateY(16px)');
+    }, 1350);
+    revealEl(kicker, 1250, 380, 'translateY(12px)');
+    revealEl(welcome, 1480, 380, 'translateY(12px)');
+    revealEl(nameEl, 1720, 480, 'translateY(14px)');
+    revealEl(roleLine, 2050, 260);
+    schedule(startRoleTyping, 2080);
+    revealEl(actionWrap, 2420, 460, 'translateY(14px)');
     schedule(() => {
       if (!dismissed) document.documentElement.dataset.introState = 'ready';
-    }, 5800);
+    }, 3050);
   }
 }
 
@@ -1399,10 +1717,11 @@ function createNeuralCanvas() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return { start() {} };
 
-  const NODE_COUNT = 42;
-  const MAX_DIST = 148;
-  const POINTER_DIST = 165;
-  const PULSE_COUNT = 6;
+  const MAX_DIST = 144;
+  const MAX_DIST_SQ = MAX_DIST * MAX_DIST;
+  const POINTER_DIST = 160;
+  const POINTER_DIST_SQ = POINTER_DIST * POINTER_DIST;
+  const PULSE_COUNT = 5;
   const nodes = [];
   const pulses = [];
   const ripples = [];
@@ -1414,15 +1733,17 @@ function createNeuralCanvas() {
   let lastFrame = 0;
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const mobile = window.innerWidth < 768;
+    const dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.max(1, Math.floor(width * dpr));
     canvas.height = Math.max(1, Math.floor(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    const desiredCount = mobile ? 20 : 36;
     if (nodes.length === 0) {
-      for (let i = 0; i < NODE_COUNT; i += 1) {
+      for (let i = 0; i < desiredCount; i += 1) {
         nodes.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -1432,14 +1753,15 @@ function createNeuralCanvas() {
           bright: i % 4 === 0,
         });
       }
-      for (let p = 0; p < PULSE_COUNT; p += 1) {
-        pulses.push({ a: p, b: (p + 3) % NODE_COUNT, t: Math.random(), speed: 0.02 + Math.random() * 0.018 });
+      for (let p = 0; p < Math.min(PULSE_COUNT, desiredCount); p += 1) {
+        pulses.push({ a: p, b: (p + 3) % desiredCount, t: Math.random(), speed: 0.022 + Math.random() * 0.018 });
       }
     }
   }
 
   function renderFrame(now, animate) {
-    if (animate && now - lastFrame < 42) {
+    const minFrameMs = width < 768 ? 58 : 42;
+    if (animate && now - lastFrame < minFrameMs) {
       rafId = window.requestAnimationFrame((t) => renderFrame(t, true));
       return;
     }
@@ -1447,60 +1769,59 @@ function createNeuralCanvas() {
 
     ctx.clearRect(0, 0, width, height);
 
-    // 1. Subtle 3D receding perspective crimson laser floor in lower third
+    // 1. Subtle 3D receding perspective crimson laser floor in lower third (batched)
     const horizonY = height * 0.68;
     const floorH = height - horizonY;
     const phase = animate ? (now * 0.00028) % 1 : 0.35;
     ctx.lineWidth = 1;
-    for (let i = 1; i <= 7; i += 1) {
-      const t = (i - phase) / 7;
+    ctx.beginPath();
+    for (let i = 1; i <= 6; i += 1) {
+      const t = (i - phase) / 6;
       if (t <= 0) continue;
       const y = horizonY + t * t * floorH;
-      const alpha = t * 0.13;
-      ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(width, y);
-      ctx.strokeStyle = `rgba(255, 30, 56, ${alpha.toFixed(3)})`;
-      ctx.stroke();
     }
     const cx = width * 0.5;
-    const cols = 12;
+    const cols = width < 768 ? 7 : 11;
     for (let i = -cols; i <= cols; i += 1) {
       const spread = i / cols;
-      const topX = cx + spread * width * 0.24;
-      const botX = cx + spread * width * 1.38;
-      const fade = Math.max(0, 1 - Math.abs(spread) * 0.85);
-      ctx.beginPath();
-      ctx.moveTo(topX, horizonY);
-      ctx.lineTo(botX, height);
-      ctx.strokeStyle = `rgba(255, 30, 56, ${(0.08 * fade).toFixed(3)})`;
-      ctx.stroke();
+      ctx.moveTo(cx + spread * width * 0.24, horizonY);
+      ctx.lineTo(cx + spread * width * 1.38, height);
     }
+    ctx.strokeStyle = 'rgba(255, 30, 56, 0.075)';
+    ctx.stroke();
 
-    // 2. Reactive crimson neural constellation + pointer filaments
+    // 2. Reactive crimson neural constellation (squared-distance + batched paths)
     const activeEdges = [];
-    for (let i = 0; i < nodes.length; i += 1) {
+    const nearSegments = [];
+    const midSegments = [];
+    const farSegments = [];
+    const ptrSegments = [];
+    const count = nodes.length;
+
+    for (let i = 0; i < count; i += 1) {
       const n = nodes[i];
       if (animate) {
         if (pointer.active) {
           const pdx = pointer.x - n.x;
           const pdy = pointer.y - n.y;
-          const pdist = Math.hypot(pdx, pdy);
-          if (pdist > 18 && pdist < POINTER_DIST) {
+          const pdSq = pdx * pdx + pdy * pdy;
+          if (pdSq > 324 && pdSq < POINTER_DIST_SQ) {
+            const pdist = Math.sqrt(pdSq);
             const pull = (1 - pdist / POINTER_DIST) * 0.018;
             n.vx += (pdx / pdist) * pull;
             n.vy += (pdy / pdist) * pull;
           }
         }
-        // Keep velocity fluid between a gentle idle drift and pointer-pulled cap
-        const spd = Math.hypot(n.vx, n.vy);
-        if (spd > 1.15) {
+        const spdSq = n.vx * n.vx + n.vy * n.vy;
+        if (spdSq > 1.3225) {
           n.vx *= 0.94;
           n.vy *= 0.94;
-        } else if (spd > 0.001 && spd < 0.24) {
+        } else if (spdSq > 0.000001 && spdSq < 0.0576) {
           n.vx *= 1.018;
           n.vy *= 1.018;
-        } else if (spd <= 0.001) {
+        } else if (spdSq <= 0.000001) {
           n.vx = 0.24;
           n.vy = 0.16;
         }
@@ -1510,63 +1831,104 @@ function createNeuralCanvas() {
         if (n.y < 0 || n.y > height) n.vy *= -1;
       }
 
-      for (let j = i + 1; j < nodes.length; j += 1) {
+      for (let j = i + 1; j < count; j += 1) {
         const m = nodes[j];
-        const dist = Math.hypot(n.x - m.x, n.y - m.y);
-        if (dist < MAX_DIST) {
+        const dx = n.x - m.x;
+        const dy = n.y - m.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < MAX_DIST_SQ) {
           activeEdges.push([i, j]);
-          const alpha = (1 - dist / MAX_DIST) * 0.22;
-          ctx.beginPath();
-          ctx.moveTo(n.x, n.y);
-          ctx.lineTo(m.x, m.y);
-          ctx.strokeStyle = `rgba(255, 30, 56, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 0.85;
-          ctx.stroke();
+          if (dSq < MAX_DIST_SQ * 0.25) {
+            nearSegments.push(n.x, n.y, m.x, m.y);
+          } else if (dSq < MAX_DIST_SQ * 0.62) {
+            midSegments.push(n.x, n.y, m.x, m.y);
+          } else {
+            farSegments.push(n.x, n.y, m.x, m.y);
+          }
         }
       }
 
       if (pointer.active) {
-        const pdist = Math.hypot(n.x - pointer.x, n.y - pointer.y);
-        if (pdist < POINTER_DIST) {
-          const alpha = (1 - pdist / POINTER_DIST) * 0.34;
-          ctx.beginPath();
-          ctx.moveTo(n.x, n.y);
-          ctx.lineTo(pointer.x, pointer.y);
-          ctx.strokeStyle = `rgba(255, 110, 128, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
+        const pdx = n.x - pointer.x;
+        const pdy = n.y - pointer.y;
+        if (pdx * pdx + pdy * pdy < POINTER_DIST_SQ) {
+          ptrSegments.push(n.x, n.y, pointer.x, pointer.y);
         }
       }
-
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fillStyle = n.bright ? 'rgba(255, 200, 208, 0.72)' : 'rgba(255, 42, 68, 0.58)';
-      ctx.fill();
     }
+
+    const strokeBucket = (segs, color, lw) => {
+      if (segs.length === 0) return;
+      ctx.beginPath();
+      for (let k = 0; k < segs.length; k += 4) {
+        ctx.moveTo(segs[k], segs[k + 1]);
+        ctx.lineTo(segs[k + 2], segs[k + 3]);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    };
+    strokeBucket(farSegments, 'rgba(255, 30, 56, 0.065)', 0.8);
+    strokeBucket(midSegments, 'rgba(255, 30, 56, 0.13)', 0.85);
+    strokeBucket(nearSegments, 'rgba(255, 30, 56, 0.21)', 0.9);
+    strokeBucket(ptrSegments, 'rgba(255, 110, 128, 0.28)', 0.95);
+
+    // Batch node fills into 2 draw calls
+    ctx.beginPath();
+    for (let i = 0; i < count; i += 1) {
+      const n = nodes[i];
+      if (!n.bright) {
+        ctx.moveTo(n.x + n.r, n.y);
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      }
+    }
+    ctx.fillStyle = 'rgba(255, 42, 68, 0.58)';
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let i = 0; i < count; i += 1) {
+      const n = nodes[i];
+      if (n.bright) {
+        ctx.moveTo(n.x + n.r, n.y);
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      }
+    }
+    ctx.fillStyle = 'rgba(255, 200, 208, 0.72)';
+    ctx.fill();
 
     // 3. Traveling glowing laser sparks along active neural edges
     if (animate && activeEdges.length > 0) {
+      const pulseMaxSq = MAX_DIST_SQ * 1.32;
       for (let p = 0; p < pulses.length; p += 1) {
         const pulse = pulses[p];
         pulse.t += pulse.speed;
         const na = nodes[pulse.a];
         const nb = nodes[pulse.b];
-        if (!na || !nb || pulse.t >= 1 || Math.hypot(na.x - nb.x, na.y - nb.y) > MAX_DIST * 1.15) {
+        if (!na || !nb || pulse.t >= 1) {
           const pick = activeEdges[Math.floor(Math.random() * activeEdges.length)];
           pulse.a = pick[0];
           pulse.b = pick[1];
           pulse.t = 0;
           continue;
         }
-        const px = na.x + (nb.x - na.x) * pulse.t;
-        const py = na.y + (nb.y - na.y) * pulse.t;
+        const dx = nb.x - na.x;
+        const dy = nb.y - na.y;
+        if (dx * dx + dy * dy > pulseMaxSq) {
+          const pick = activeEdges[Math.floor(Math.random() * activeEdges.length)];
+          pulse.a = pick[0];
+          pulse.b = pick[1];
+          pulse.t = 0;
+          continue;
+        }
+        const px = na.x + dx * pulse.t;
+        const py = na.y + dy * pulse.t;
+        ctx.beginPath();
+        ctx.arc(px, py, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 30, 56, 0.24)';
+        ctx.fill();
         ctx.beginPath();
         ctx.arc(px, py, 2.2, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255, 224, 228, 0.92)';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 30, 56, 0.24)';
         ctx.fill();
       }
     }
@@ -1574,8 +1936,8 @@ function createNeuralCanvas() {
     // 4. Expanding crimson radar shockwave ripples on click
     for (let r = ripples.length - 1; r >= 0; r -= 1) {
       const rp = ripples[r];
-      rp.radius += 4.2;
-      rp.alpha *= 0.92;
+      rp.radius += 4.6;
+      rp.alpha *= 0.91;
       if (rp.alpha < 0.015 || rp.radius > 190) {
         ripples.splice(r, 1);
         continue;
@@ -1676,8 +2038,8 @@ function animatePageEntrance() {
 
   const heroAccent = document.querySelector('.hero-heading-accent');
   const firstKicker = document.querySelector('.page-hero .section-kicker');
-  if (heroAccent) runQuickScramble(heroAccent, 520);
-  if (firstKicker) runQuickScramble(firstKicker, 380);
+  if (heroAccent) runQuickScramble(heroAccent, 360);
+  if (firstKicker) runQuickScramble(firstKicker, 280);
 
   const gsap = getGsap();
   if (!gsap) return;
@@ -1688,32 +2050,31 @@ function animatePageEntrance() {
 
   if (heroStagger) {
     gsap.from(Array.from(heroStagger.children), {
-      y: 22,
+      y: 16,
       opacity: 0,
-      duration: 0.68,
-      stagger: 0.085,
+      duration: 0.42,
+      stagger: 0.045,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
     });
   }
   if (heroMedia) {
     gsap.from(heroMedia, {
-      y: 26,
-      scale: 0.94,
-      rotationY: -6,
+      y: 18,
+      scale: 0.96,
       opacity: 0,
-      duration: 0.85,
-      delay: 0.14,
+      duration: 0.48,
+      delay: 0.06,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
     });
   }
   if (pageHero) {
     gsap.from(Array.from(pageHero.children), {
-      y: 18,
+      y: 14,
       opacity: 0,
-      duration: 0.62,
-      stagger: 0.075,
+      duration: 0.38,
+      stagger: 0.04,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
     });
@@ -1726,57 +2087,75 @@ function initScrollReveal() {
 
   const gsap = getGsap();
   const revealed = new WeakSet();
+  let remaining = targets.length;
+  let scrollRaf = null;
 
   function reveal(el, delay = 0) {
     if (revealed.has(el)) return;
     revealed.add(el);
+    remaining -= 1;
     el.dataset.revealed = 'true';
 
     if (gsap) {
       gsap.fromTo(
         el,
-        { opacity: 0, y: 24, scale: 0.975 },
+        { opacity: 0, y: 18, scale: 0.985 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.64,
+          duration: 0.36,
           delay,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
         }
       );
     } else {
-      el.style.transition = `opacity 520ms ease ${delay}s, transform 520ms ease ${delay}s`;
+      el.style.transition = `opacity 320ms ease ${delay}s, transform 320ms ease ${delay}s`;
       el.style.opacity = '1';
       el.style.transform = 'none';
     }
   }
 
   function revealVisibleNow() {
-    const cutoff = window.innerHeight + 36;
+    scrollRaf = null;
+    if (remaining <= 0) {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      return;
+    }
+    const cutoff = window.innerHeight + 80;
     let batchIndex = 0;
     targets.forEach((el) => {
       if (revealed.has(el) || el.hidden) return;
       const rect = el.getBoundingClientRect();
       if (rect.top < cutoff) {
-        reveal(el, Math.min(batchIndex * 0.055, 0.22));
+        reveal(el, Math.min(batchIndex * 0.035, 0.14));
         batchIndex += 1;
       }
     });
   }
 
+  function onScroll() {
+    if (!scrollRaf) {
+      scrollRaf = window.requestAnimationFrame(revealVisibleNow);
+    }
+  }
+
   // Only prime elements genuinely below the fold so above-the-fold paints cleanly
   targets.forEach((el) => {
     const rect = el.getBoundingClientRect();
-    if (rect.top >= window.innerHeight + 24) {
+    if (rect.top >= window.innerHeight + 48) {
       el.style.opacity = '0';
-      el.style.transform = 'translateY(20px)';
+      el.style.transform = 'translateY(16px)';
     } else {
       revealed.add(el);
+      remaining -= 1;
       el.dataset.revealed = 'true';
     }
   });
+
+  if (remaining <= 0) return;
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
@@ -1784,13 +2163,13 @@ function initScrollReveal() {
         let step = 0;
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            reveal(entry.target, Math.min(step * 0.055, 0.22));
+            reveal(entry.target, Math.min(step * 0.035, 0.14));
             observer.unobserve(entry.target);
             step += 1;
           }
         });
       },
-      { threshold: 0.02, rootMargin: '0px 0px -16px 0px' }
+      { threshold: 0.01, rootMargin: '0px 0px 80px 0px' }
     );
     targets.forEach((el) => {
       if (!revealed.has(el)) observer.observe(el);
@@ -1799,13 +2178,46 @@ function initScrollReveal() {
     targets.forEach((el) => reveal(el));
   }
 
-  // Instant-scroll sweep guarantees no element ever stays stuck invisible
-  window.addEventListener('scroll', revealVisibleNow, { passive: true });
-  window.addEventListener('resize', revealVisibleNow, { passive: true });
+  // rAF-throttled instant-scroll sweep auto-detaches once all elements are revealed
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
 }
 
 function initPageTransitions() {
   const curtain = document.getElementById('page-curtain');
+  const prefetched = new Set();
+
+  // Prefetch internal HTML pages on hover/focus/touch so multi-page clicks feel instant
+  function prefetchPage(link) {
+    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+    const rawHref = link.getAttribute('href') || '';
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+      return;
+    }
+    try {
+      const targetUrl = new URL(link.href, window.location.href);
+      if (targetUrl.origin !== window.location.origin) return;
+      if (!targetUrl.pathname.endsWith('.html') && !targetUrl.pathname.endsWith('/')) return;
+      if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
+      if (prefetched.has(targetUrl.href)) return;
+      prefetched.add(targetUrl.href);
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.as = 'document';
+      hint.href = targetUrl.href;
+      document.head.appendChild(hint);
+    } catch {
+      // Ignore invalid URLs
+    }
+  }
+
+  const onIntent = (event) => {
+    const link = event.target.closest?.('a[href]');
+    if (link) prefetchPage(link);
+  };
+  document.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
+  document.addEventListener('focusin', onIntent, { passive: true });
+  document.addEventListener('touchstart', onIntent, { passive: true });
 
   // Ensure bfcache back/forward never leaves the curtain stuck open
   window.addEventListener('pageshow', () => {
@@ -1820,7 +2232,7 @@ function initPageTransitions() {
     curtain.classList.add('is-active');
     window.setTimeout(() => {
       window.location.href = href;
-    }, 185);
+    }, 85);
   }
 
   document.addEventListener('click', (event) => {
@@ -1901,13 +2313,25 @@ function initNavigation() {
   const toggle = document.getElementById('menu-toggle');
   const mobileNav = document.getElementById('mobile-nav');
 
+  let scrolled = false;
+  let headerRaf = null;
   function updateHeaderState() {
-    if (header) {
-      header.classList.toggle('is-scrolled', window.scrollY > 18);
+    headerRaf = null;
+    if (!header) return;
+    const next = window.scrollY > 18;
+    if (next !== scrolled) {
+      scrolled = next;
+      header.classList.toggle('is-scrolled', next);
     }
   }
   updateHeaderState();
-  window.addEventListener('scroll', updateHeaderState, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!headerRaf) headerRaf = window.requestAnimationFrame(updateHeaderState);
+    },
+    { passive: true }
+  );
 
   if (!toggle || !mobileNav) return;
 
@@ -1961,24 +2385,41 @@ function initNavigation() {
 function initScrollProgressAndBackToTop() {
   const bar = document.getElementById('scroll-progress');
   const backBtn = document.getElementById('back-to-top');
+  let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  let lastVisible = false;
+  let scrollRaf = null;
+
+  function recalc() {
+    maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    update();
+  }
 
   function update() {
-    const progress = computeScrollProgress(
-      window.scrollY,
-      document.documentElement.scrollHeight,
-      window.innerHeight
-    );
+    scrollRaf = null;
+    const y = window.scrollY;
     if (bar) {
+      const progress = computeScrollProgress(y, maxScroll + window.innerHeight, window.innerHeight);
       bar.style.transform = `scaleX(${progress.toFixed(4)})`;
     }
     if (backBtn) {
-      backBtn.classList.toggle('is-visible', shouldShowBackToTop(window.scrollY));
+      const vis = shouldShowBackToTop(y);
+      if (vis !== lastVisible) {
+        lastVisible = vis;
+        backBtn.classList.toggle('is-visible', vis);
+      }
     }
   }
 
   update();
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollRaf) scrollRaf = window.requestAnimationFrame(update);
+    },
+    { passive: true }
+  );
+  window.addEventListener('resize', recalc, { passive: true });
+  window.addEventListener('load', recalc, { once: true });
 
   if (backBtn) {
     backBtn.addEventListener('click', () => {
@@ -2021,11 +2462,16 @@ function initCardTilt() {
   const cards = document.querySelectorAll('[data-tilt]');
 
   cards.forEach((card) => {
-    card.addEventListener('pointermove', (event) => {
-      const rect = card.getBoundingClientRect();
+    let rect = null;
+    let pending = null;
+    let raf = null;
+
+    const flush = () => {
+      raf = null;
+      if (!pending || !rect) return;
       const { rotateX, rotateY, spotX, spotY } = computeCardTilt({
-        clientX: event.clientX,
-        clientY: event.clientY,
+        clientX: pending.x,
+        clientY: pending.y,
         rect,
         maxTilt: 6,
       });
@@ -2033,12 +2479,34 @@ function initCardTilt() {
       card.style.setProperty('--ry', `${rotateY}deg`);
       card.style.setProperty('--mx', `${spotX}%`);
       card.style.setProperty('--my', `${spotY}%`);
-    });
+    };
 
-    card.addEventListener('pointerleave', () => {
-      card.style.setProperty('--rx', '0deg');
-      card.style.setProperty('--ry', '0deg');
-    });
+    card.addEventListener(
+      'pointerenter',
+      () => {
+        rect = card.getBoundingClientRect();
+      },
+      { passive: true }
+    );
+    card.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!rect) rect = card.getBoundingClientRect();
+        pending = { x: event.clientX, y: event.clientY };
+        if (!raf) raf = window.requestAnimationFrame(flush);
+      },
+      { passive: true }
+    );
+    card.addEventListener(
+      'pointerleave',
+      () => {
+        rect = null;
+        pending = null;
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      },
+      { passive: true }
+    );
   });
 }
 
@@ -2046,15 +2514,43 @@ function initMagneticButtons() {
   if (!hasFinePointer() || prefersReducedMotion()) return;
   const targets = document.querySelectorAll('.intro-enter-btn, .hero-cta-row .btn, .btn-header-cta');
   targets.forEach((btn) => {
-    btn.addEventListener('pointermove', (event) => {
-      const rect = btn.getBoundingClientRect();
-      const nx = (event.clientX - (rect.left + rect.width / 2)) / Math.max(rect.width / 2, 1);
-      const ny = (event.clientY - (rect.top + rect.height / 2)) / Math.max(rect.height / 2, 1);
+    let rect = null;
+    let pending = null;
+    let raf = null;
+
+    const flush = () => {
+      raf = null;
+      if (!pending || !rect) return;
+      const nx = (pending.x - (rect.left + rect.width / 2)) / Math.max(rect.width / 2, 1);
+      const ny = (pending.y - (rect.top + rect.height / 2)) / Math.max(rect.height / 2, 1);
       btn.style.transform = `translate3d(${(nx * 5).toFixed(1)}px, ${(ny * 3.5).toFixed(1)}px, 0)`;
-    });
-    btn.addEventListener('pointerleave', () => {
-      btn.style.transform = '';
-    });
+    };
+
+    btn.addEventListener(
+      'pointerenter',
+      () => {
+        rect = btn.getBoundingClientRect();
+      },
+      { passive: true }
+    );
+    btn.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!rect) rect = btn.getBoundingClientRect();
+        pending = { x: event.clientX, y: event.clientY };
+        if (!raf) raf = window.requestAnimationFrame(flush);
+      },
+      { passive: true }
+    );
+    btn.addEventListener(
+      'pointerleave',
+      () => {
+        rect = null;
+        pending = null;
+        btn.style.transform = '';
+      },
+      { passive: true }
+    );
   });
 }
 
@@ -2073,14 +2569,16 @@ function initCyberCursor() {
   let curX = -200;
   let curY = -200;
   let rafId = null;
+  let isHover = false;
+  let isVisible = false;
 
   function step() {
-    curX += (targetX - curX) * 0.2;
-    curY += (targetY - curY) * 0.2;
+    curX += (targetX - curX) * 0.24;
+    curY += (targetY - curY) * 0.24;
     const transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
     ring.style.transform = transform;
     glow.style.transform = transform;
-    if (Math.hypot(targetX - curX, targetY - curY) > 0.35) {
+    if (Math.hypot(targetX - curX, targetY - curY) > 0.4) {
       rafId = window.requestAnimationFrame(step);
     } else {
       rafId = null;
@@ -2092,10 +2590,16 @@ function initCyberCursor() {
     (event) => {
       targetX = event.clientX;
       targetY = event.clientY;
-      ring.classList.add('is-visible');
-      glow.classList.add('is-visible');
-      const interactive = event.target.closest?.('a, button, [data-tilt], input, textarea');
-      ring.classList.toggle('is-hover', Boolean(interactive));
+      if (!isVisible) {
+        isVisible = true;
+        ring.classList.add('is-visible');
+        glow.classList.add('is-visible');
+      }
+      const nextHover = Boolean(event.target.closest?.('a, button, [data-tilt], input, textarea'));
+      if (nextHover !== isHover) {
+        isHover = nextHover;
+        ring.classList.toggle('is-hover', isHover);
+      }
       if (!rafId) rafId = window.requestAnimationFrame(step);
     },
     { passive: true }
@@ -2104,6 +2608,8 @@ function initCyberCursor() {
   window.addEventListener('pointerdown', () => ring.classList.add('is-pressed'), { passive: true });
   window.addEventListener('pointerup', () => ring.classList.remove('is-pressed'), { passive: true });
   document.addEventListener('pointerleave', () => {
+    isVisible = false;
+    isHover = false;
     ring.classList.remove('is-visible', 'is-hover', 'is-pressed');
     glow.classList.remove('is-visible');
   });
@@ -2661,6 +3167,7 @@ function bootstrapPortfolio() {
   initCardTilt();
   initMagneticButtons();
   initCyberCursor();
+  initGlobalTouchSound(showToast);
   initImageFallbacks();
   initFooterYear();
   initSkillFilters();

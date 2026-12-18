@@ -95,16 +95,20 @@
         <div class="container">
           <article class="glass-card feature-split-card" data-reveal>
             <div class="media-frame feature-split-media">
-              <img
-                src="./assets/skating.png"
-                alt="Tandurust Punjab Skating Championship 2019 medal showcase featuring one silver medal and two bronze medals"
-                width="1200"
-                height="900"
-                loading="eager"
-                decoding="async"
-                referrerpolicy="no-referrer"
-                data-fallback
-              />
+              <picture>
+                <source srcset="./assets/skating.webp" type="image/webp" />
+                <img
+                  src="./assets/skating.png"
+                  alt="Tandurust Punjab Skating Championship 2019 medal showcase featuring one silver medal and two bronze medals"
+                  width="1200"
+                  height="900"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  data-fallback
+                />
+              </picture>
               <span class="media-fallback" aria-hidden="true">Tandurust Punjab 2019</span>
             </div>
 
@@ -180,16 +184,19 @@
 
             <figure class="glass-card gallery-card" data-tilt data-reveal>
               <div class="media-frame">
-                <img
-                  src="./assets/coding.png"
-                  alt="Dark workstation laptop showing glowing crimson analytical waveform curves"
-                  width="1280"
-                  height="720"
-                  loading="lazy"
-                  decoding="async"
-                  referrerpolicy="no-referrer"
-                  data-fallback
-                />
+                <picture>
+                  <source srcset="./assets/coding.webp" type="image/webp" />
+                  <img
+                    src="./assets/coding.png"
+                    alt="Dark workstation laptop showing glowing crimson analytical waveform curves"
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    data-fallback
+                  />
+                </picture>
                 <span class="media-fallback" aria-hidden="true">Technical Practice</span>
               </div>
               <figcaption class="gallery-caption">
@@ -228,7 +235,7 @@
               <p class="timeline-org">Acmegrade &middot; Infosys Springboard &middot; be10X</p>
               <p class="timeline-desc">
                 Earned 7 verified certificates across Data Science, Machine Learning, PySpark, IoT Analytics, and AI tools while building
-                AI Doubt Solver, MessMate, and StayEase.
+                FitCoach, MessMate, and StayEase.
               </p>
             </li>
             <li class="glass-card timeline-item" data-reveal>

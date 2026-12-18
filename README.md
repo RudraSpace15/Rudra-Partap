@@ -12,6 +12,7 @@ A futuristic, responsive **multi-page** personal portfolio website built with pu
   - Accessible `<dialog>` project details modal on the **Projects** page.
   - Honest client-side validated **Contact** form that prepares a `mailto:` draft and copyable message instead of faking backend email delivery.
   - One-page downloadable PDF resume (`assets/Rudra_Partap_Resume.pdf`).
+  - Interactive Web Audio touch sound effects on taps, clicks, hovers, filters, and form inputs with a persistent Sound On/Off toggle.
   - Subtle 3D tilt hover cards, scroll progress indicator, ambient neural canvas, and `prefers-reduced-motion` support.
 
 ## File Structure
@@ -21,7 +22,7 @@ A futuristic, responsive **multi-page** personal portfolio website built with pu
 ├── index.html                   # Cinematic intro + Home page
 ├── about.html                   # About Me, focus areas & journey timeline
 ├── skills.html                  # Filterable technical skills (5 groups)
-├── projects.html                # AI Doubt Solver, MessMate & StayEase + modal
+├── projects.html                # FitCoach, MessMate & StayEase + modal
 ├── experience.html              # Acmegrade Internship & Training Completion
 ├── certifications.html          # Dedicated gallery of 7 verified certificates
 ├── education.html               # BCA at Lovely Professional University
@@ -34,7 +35,8 @@ A futuristic, responsive **multi-page** personal portfolio website built with pu
 │   ├── profile.png              # Formal portrait used on Home & Achievements
 │   ├── coding.png               # Workspace visual
 │   ├── campus.png               # University campus visual
-│   ├── project1.png             # AI Doubt Solver showcase
+│   ├── fitcoach.png             # FitCoach fitness coaching showcase
+│   ├── fitcoach.webp            # Compressed WebP FitCoach showcase
 │   ├── project2.png             # MessMate crowd monitoring showcase
 │   ├── project3.png             # StayEase hotel booking showcase
 │   ├── skating.png              # Tandurust Punjab 2019 medal showcase

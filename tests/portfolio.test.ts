@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {
   INTRO_STORAGE_KEY,
   INTRO_SKIP_ONCE_KEY,
+  SFX_STORAGE_KEY,
   INTRO_ROLE_TEXT,
   OWNER_NAME,
   OWNER_EMAIL,
@@ -17,6 +18,8 @@ import {
   validateContactForm,
   buildMailtoHref,
   formatCopyableMessage,
+  getSoundProfile,
+  classifySoundTarget,
   getNextTypingState,
   computeCardTilt,
   computeScrollProgress,
@@ -37,9 +40,15 @@ test('owner identity and contact constants match specifications', () => {
   assert.equal(OWNER_PHONE, '8837853243');
 });
 
-test('projects list contains the 3 required projects and preserves StayEase GitHub URL', () => {
-  assert.deepEqual(Object.keys(PROJECTS), ['ai-doubt-solver', 'messmate', 'stayease']);
-  assert.equal(PROJECTS['ai-doubt-solver'].title, 'AI Doubt Solver');
+test('projects list contains FitCoach as project 1 and preserves StayEase GitHub URL', () => {
+  assert.deepEqual(Object.keys(PROJECTS), ['fitcoach', 'messmate', 'stayease']);
+  assert.equal(PROJECTS.fitcoach.title, 'FitCoach – Fitness Coaching App');
+  assert.equal(
+    PROJECTS.fitcoach.githubUrl,
+    'https://github.com/RudraSpace15/FitCoach-React'
+  );
+  assert.equal(fs.existsSync('assets/fitcoach.png'), true);
+  assert.equal(fs.existsSync('assets/fitcoach.webp'), true);
   assert.equal(PROJECTS.messmate.title, 'MessMate – Real-Time Crowd Monitoring');
   assert.equal(PROJECTS.stayease.title, 'StayEase – Hotel Booking Website');
   assert.equal(
@@ -203,4 +212,24 @@ test('computeScrambleFrame preserves spaces, decodes deterministically, and lock
 
   assert.equal(computeScrambleFrame('RUDRA PARTAP', 1, 9), 'RUDRA PARTAP');
   assert.equal(computeScrambleFrame('RUDRA PARTAP', 1.5, 9), 'RUDRA PARTAP');
+});
+
+test('touch sound classifier and profiles map every interaction cleanly', () => {
+  assert.equal(SFX_STORAGE_KEY, 'rp_sound_sfx_v1');
+  assert.equal(classifySoundTarget({ tagName: 'BUTTON', className: 'btn btn-primary' }), 'primary');
+  assert.equal(classifySoundTarget({ tagName: 'BUTTON', hasDataOpen: true }), 'primary');
+  assert.equal(classifySoundTarget({ tagName: 'BUTTON', hasDataFilter: true }), 'filter');
+  assert.equal(classifySoundTarget({ tagName: 'BUTTON', hasDataClose: true }), 'close');
+  assert.equal(classifySoundTarget({ tagName: 'BUTTON', hasDataToggle: true }), 'toggle');
+  assert.equal(classifySoundTarget({ tagName: 'A', isHref: true }), 'nav');
+  assert.equal(classifySoundTarget({ tagName: 'INPUT', isInput: true }), 'input');
+  assert.equal(classifySoundTarget({ tagName: 'DIV' }), 'tap');
+
+  for (const kind of ['primary', 'nav', 'filter', 'toggle', 'close', 'input', 'hover', 'tap']) {
+    const profile = getSoundProfile(kind);
+    assert.ok(profile.freq > 0);
+    assert.ok(profile.duration > 0);
+    assert.ok(profile.gain > 0 && profile.gain < 0.2);
+  }
+  assert.deepEqual(getSoundProfile('unknown'), getSoundProfile('tap'));
 });
