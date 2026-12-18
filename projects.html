@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Projects — Rudra Partap</title>
+    <meta
+      name="description"
+      content="Projects by Rudra Partap: AI Doubt Solver, MessMate Real-Time Crowd Monitoring, and StayEase Hotel Booking Website."
+    />
+    <meta name="theme-color" content="#060507" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020203'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23ff1e38' stroke-opacity='0.9' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%23f7f3f4'%3ERP%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&family=Zen+Dots&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+
+  <body data-page="projects">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="page-curtain" id="page-curtain" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-grid"></div>
+      <canvas class="neural-canvas" id="neural-canvas"></canvas>
+    </div>
+
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href="index.html" class="brand-wordmark">Rudra Partap</a>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="about.html" class="nav-link">About</a>
+          <a href="skills.html" class="nav-link">Skills</a>
+          <a href="projects.html" class="nav-link" aria-current="page">Projects</a>
+          <a href="experience.html" class="nav-link">Experience</a>
+          <a href="certifications.html" class="nav-link">Certifications</a>
+          <a href="education.html" class="nav-link">Education</a>
+          <a href="achievements.html" class="nav-link">Achievements</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="contact.html" class="btn btn-header-cta">Contact</a>
+          <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+            <svg class="icon-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+        <div class="container mobile-nav-inner">
+          <a href="index.html" class="mobile-nav-link">Home</a>
+          <a href="about.html" class="mobile-nav-link">About</a>
+          <a href="skills.html" class="mobile-nav-link">Skills</a>
+          <a href="projects.html" class="mobile-nav-link" aria-current="page">Projects</a>
+          <a href="experience.html" class="mobile-nav-link">Experience</a>
+          <a href="certifications.html" class="mobile-nav-link">Certifications</a>
+          <a href="education.html" class="mobile-nav-link">Education</a>
+          <a href="achievements.html" class="mobile-nav-link">Achievements</a>
+          <a href="contact.html" class="btn btn-primary mobile-nav-cta">Contact Me</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="page-hero">
+        <div class="container">
+          <p class="section-kicker">03. Projects</p>
+          <h1 class="page-title">Selected applications and analytical concepts.</h1>
+          <p class="page-lead">
+            Practical work spanning AI-assisted learning, campus crowd analytics, and responsive web
+            booking design. Select any project to inspect details.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="projects-grid">
+            <!-- Project 1: AI Doubt Solver -->
+            <article class="glass-card project-card" data-tilt data-reveal>
+              <button
+                type="button"
+                class="project-media-trigger"
+                data-open-project="ai-doubt-solver"
+                aria-label="Open details for AI Doubt Solver"
+              >
+                <span class="media-frame project-media-frame">
+                  <img
+                    src="./assets/project1.png"
+                    alt="AI Doubt Solver obsidian black and crimson interface showing a student question and step-by-step breakdown"
+                    width="1200"
+                    height="900"
+                    loading="eager"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    data-fallback
+                  />
+                  <span class="media-fallback" aria-hidden="true">AI Doubt Solver</span>
+                </span>
+              </button>
+
+              <div class="project-body">
+                <p class="inline-meta">
+                  <span class="mono-meta">01</span>
+                  <span class="sep" aria-hidden="true">&middot;</span>
+                  <span>AI &amp; Education</span>
+                </p>
+                <h2 class="project-title">AI Doubt Solver</h2>
+                <p class="project-description">
+                  An AI-powered educational doubt-solving application designed to break down
+                  student questions in programming, mathematics, and data science into clear,
+                  step-by-step explanations.
+                </p>
+                <p class="project-stack" aria-label="Technology stack">
+                  Python &middot; AI/ML &middot; HTML &middot; CSS &middot; JavaScript
+                </p>
+                <div class="project-actions">
+                  <button type="button" class="btn btn-primary btn-sm" data-open-project="ai-doubt-solver">
+                    Details
+                  </button>
+                  <a
+                    href="#projects"
+                    class="btn btn-secondary btn-sm"
+                    data-placeholder-link
+                    data-placeholder-label="AI Doubt Solver GitHub repository"
+                    data-placeholder-hint="https://github.com/RudraSpace15/ai-doubt-solver"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    href="#projects"
+                    class="btn btn-ghost btn-sm"
+                    data-placeholder-link
+                    data-placeholder-label="AI Doubt Solver live demo"
+                    data-placeholder-hint="https://ai-doubt-solver.example"
+                  >
+                    Live Demo
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Project 2: MessMate -->
+            <article class="glass-card project-card" data-tilt data-reveal>
+              <button
+                type="button"
+                class="project-media-trigger"
+                data-open-project="messmate"
+                aria-label="Open details for MessMate"
+              >
+                <span class="media-frame project-media-frame">
+                  <img
+                    src="./assets/project2.png"
+                    alt="Isometric architectural cutaway of a dining hall with glowing red crowd density contour lines representing MessMate"
+                    width="1200"
+                    height="900"
+                    loading="eager"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    data-fallback
+                  />
+                  <span class="media-fallback" aria-hidden="true">MessMate</span>
+                </span>
+              </button>
+
+              <div class="project-body">
+                <p class="inline-meta">
+                  <span class="mono-meta">02</span>
+                  <span class="sep" aria-hidden="true">&middot;</span>
+                  <span>Crowd Analytics Concept</span>
+                </p>
+                <h2 class="project-title">MessMate &ndash; Real-Time Crowd Monitoring</h2>
+                <p class="project-description">
+                  A real-time crowd monitoring concept designed to help university students monitor
+                  mess occupancy before heading to meals, reducing peak-hour queues and balancing
+                  dining hall traffic.
+                </p>
+                <p class="project-stack" aria-label="Technology stack">
+                  Python &middot; Data Analysis &middot; Data Visualization &middot; Web UI
+                </p>
+                <div class="project-actions">
+                  <button type="button" class="btn btn-primary btn-sm" data-open-project="messmate">
+                    Details
+                  </button>
+                  <a
+                    href="#projects"
+                    class="btn btn-secondary btn-sm"
+                    data-placeholder-link
+                    data-placeholder-label="MessMate GitHub repository"
+                    data-placeholder-hint="https://github.com/RudraSpace15/messmate"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    href="#projects"
+                    class="btn btn-ghost btn-sm"
+                    data-placeholder-link
+                    data-placeholder-label="MessMate live demo"
+                    data-placeholder-hint="https://messmate-demo.example"
+                  >
+                    Live Demo
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Project 3: StayEase -->
+            <article class="glass-card project-card" data-tilt data-reveal>
+              <button
+                type="button"
+                class="project-media-trigger"
+                data-open-project="stayease"
+                aria-label="Open details for StayEase"
+              >
+                <span class="media-frame project-media-frame">
+                  <img
+                    src="./assets/project3.png"
+                    alt="Minimalist dark boutique hotel pavilion illuminated with dramatic crimson lights reflecting across a pool for StayEase"
+                    width="1200"
+                    height="900"
+                    loading="eager"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    data-fallback
+                  />
+                  <span class="media-fallback" aria-hidden="true">StayEase</span>
+                </span>
+              </button>
+
+              <div class="project-body">
+                <p class="inline-meta">
+                  <span class="mono-meta">03</span>
+                  <span class="sep" aria-hidden="true">&middot;</span>
+                  <span>Web Application</span>
+                </p>
+                <h2 class="project-title">StayEase &ndash; Hotel Booking Website</h2>
+                <p class="project-description">
+                  A hotel room booking and management website built to streamline browsing available
+                  rooms, comparing stay details, and organizing reservations through a clean,
+                  responsive interface.
+                </p>
+                <p class="project-stack" aria-label="Technology stack">
+                  HTML &middot; CSS &middot; JavaScript &middot; Responsive UI
+                </p>
+                <div class="project-actions">
+                  <button type="button" class="btn btn-primary btn-sm" data-open-project="stayease">
+                    Details
+                  </button>
+                  <a
+                    href="https://github.com/RudraSpace15/StayEase-Hotel-Room-booking-Management-System"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    href="#projects"
+                    class="btn btn-ghost btn-sm"
+                    data-placeholder-link
+                    data-placeholder-label="StayEase live demo"
+                    data-placeholder-hint="https://stayease-demo.example"
+                  >
+                    Live Demo
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-black">
+        <div class="container">
+          <div class="glass-card home-cta-band" data-reveal>
+            <div>
+              <p class="section-kicker">Open Source</p>
+              <h2 class="section-title">Browse all public repositories on GitHub.</h2>
+            </div>
+            <div class="hero-cta-row">
+              <a href="https://github.com/RudraSpace15" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Visit GitHub Profile
+              </a>
+              <a href="contact.html" class="btn btn-secondary">Discuss a Project</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Project detail dialog -->
+    <dialog class="portfolio-dialog" id="project-modal" aria-labelledby="project-modal-title">
+      <div class="dialog-panel">
+        <div class="dialog-header">
+          <p class="mono-meta" id="project-modal-meta"></p>
+          <button type="button" class="dialog-close" data-close-dialog aria-label="Close project details">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="media-frame dialog-media">
+          <img id="project-modal-image" alt="" referrerpolicy="no-referrer" />
+        </div>
+
+        <h3 class="dialog-title" id="project-modal-title"></h3>
+        <p class="body-copy" id="project-modal-summary"></p>
+        <ul class="editorial-list" id="project-modal-points"></ul>
+        <p class="project-stack" id="project-modal-stack"></p>
+        <p class="dialog-note" id="project-modal-note"></p>
+
+        <div class="dialog-actions">
+          <a href="#projects" class="btn btn-primary btn-sm" id="project-modal-github" target="_blank" rel="noopener noreferrer">
+            Open GitHub Repository
+          </a>
+          <a href="#projects" class="btn btn-secondary btn-sm" id="project-modal-demo" target="_blank" rel="noopener noreferrer">
+            Open Live Demo
+          </a>
+        </div>
+        <p class="dialog-feedback" id="project-modal-feedback" role="status" aria-live="polite" hidden></p>
+      </div>
+    </dialog>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="index.html" class="brand-wordmark">Rudra Partap</a>
+            <p class="footer-note">
+              Aspiring Data Scientist, Python Developer, and AI/ML Enthusiast pursuing a BCA at
+              Lovely Professional University.
+            </p>
+          </div>
+          <div>
+            <p class="footer-heading">Pages</p>
+            <ul class="footer-links-2col">
+              <li><a href="index.html" class="footer-link">Home</a></li>
+              <li><a href="about.html" class="footer-link">About</a></li>
+              <li><a href="skills.html" class="footer-link">Skills</a></li>
+              <li><a href="projects.html" class="footer-link">Projects</a></li>
+              <li><a href="experience.html" class="footer-link">Experience</a></li>
+              <li><a href="certifications.html" class="footer-link">Certifications</a></li>
+              <li><a href="education.html" class="footer-link">Education</a></li>
+              <li><a href="achievements.html" class="footer-link">Achievements</a></li>
+              <li><a href="contact.html" class="footer-link">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-heading">Connect</p>
+            <ul class="footer-links">
+              <li><a href="mailto:rudrapartaap37@gmail.com" class="footer-link">rudrapartaap37@gmail.com</a></li>
+              <li><a href="https://github.com/RudraSpace15" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a></li>
+              <li><a href="https://www.linkedin.com/in/rudra-partap" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a></li>
+              <li><a href="./assets/Rudra_Partap_Resume.pdf" download="Rudra_Partap_Resume.pdf" class="footer-link">Download Resume</a></li>
+              <li><button type="button" class="footer-link-btn" data-replay-intro>Replay Intro</button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; <span id="current-year">2026</span> Rudra Partap. All rights reserved.</p>
+          <p>HTML5 &middot; CSS3 &middot; Vanilla JavaScript &middot; GSAP</p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="19" x2="12" y2="5" />
+        <polyline points="5 12 12 5 19 12" />
+      </svg>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
